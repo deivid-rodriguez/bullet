@@ -33,9 +33,10 @@ module Bullet
             'Detector::NPlusOneQuery#call_association',
             "object: #{bullet_key}, associations: #{associations}"
           )
-          if !excluded_stacktrace_path? && conditions_met?(object, associations)
+          locations = call_stacks[bullet_key]
+          if !excluded_stacktrace_path?(locations) && conditions_met?(object, associations)
             Bullet.debug('detect n + 1 query', "object: #{bullet_key}, associations: #{associations}")
-            create_notification(caller_in_project(call_stacks[bullet_key]), object.class.to_s, associations)
+            create_notification(caller_in_project(locations), object.class.to_s, associations)
           end
         end
 

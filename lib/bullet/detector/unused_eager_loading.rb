@@ -22,8 +22,11 @@ module Bullet
             object_association_diff = diff_object_associations bullet_key, associations
             next if object_association_diff.empty?
 
-            Bullet.debug('detect unused preload', "object: #{bullet_key}, associations: #{object_association_diff}")
-            create_notification(caller_in_project(eager_loading_stacks[[bullet_key]]), bullet_key.bullet_class_name, object_association_diff)
+            locations = eager_loading_stacks[[bullet_key]]
+            if !excluded_stacktrace_path?(locations)
+              Bullet.debug('detect unused preload', "object: #{bullet_key}, associations: #{object_association_diff}")
+              create_notification(caller_in_project(locations), bullet_key.bullet_class_name, object_association_diff)
+            end
           end
         end
 

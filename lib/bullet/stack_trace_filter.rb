@@ -21,9 +21,9 @@ module Bullet
       end
     end
 
-    def excluded_stacktrace_path?
+    def excluded_stacktrace_path?(locations = nil)
       Bullet.stacktrace_excludes.any? do |exclude_pattern|
-        caller_in_project.any? { |location| pattern_matches?(location, exclude_pattern) }
+        (locations || caller_locations).any? { |location| pattern_matches?(location, exclude_pattern) }
       end
     end
 
