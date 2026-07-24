@@ -9,10 +9,10 @@ module Bullet
     VENDOR_PATH = '/vendor'
 
     # @param bullet_key[String] - use this to get stored call stack from call_stacks object.
-    def caller_in_project(bullet_key = nil)
+    def caller_in_project(locations = nil)
       vendor_root = Bullet.app_root + VENDOR_PATH
       bundler_path = Bundler.bundle_path.to_s
-      select_caller_locations(bullet_key) do |location|
+      (locations || caller_locations).select do |location|
         caller_path = location_as_path(location)
         caller_path.include?(Bullet.app_root) && !caller_path.include?(vendor_root) &&
           !caller_path.include?(bundler_path) || Bullet.stacktrace_includes.any? { |include_pattern|
@@ -56,12 +56,6 @@ module Bullet
       return location if location.is_a?(String)
 
       location.absolute_path.to_s
-    end
-
-    def select_caller_locations(bullet_key = nil)
-      call_stack = bullet_key ? call_stacks[bullet_key] : caller_locations
-
-      call_stack.select { |location| yield location }
     end
   end
 end

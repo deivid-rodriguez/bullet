@@ -21,19 +21,21 @@ module Bullet
           # Record before early-returns so legitimate reads that bypass SQL
           # (inversed, nil-polymorphic) aren't flagged as unused preloads.
           add_call_object_associations(object, associations)
-          call_stacks.add(object.bullet_key, caller_stack) if caller_stack
+
+          bullet_key = object.bullet_key
+          call_stacks.add(bullet_key, caller_stack) if caller_stack
 
           return if inversed
-          return if inversed_objects.include?(object.bullet_key, associations)
+          return if inversed_objects.include?(bullet_key, associations)
           return if optional_polymorphic_belongs_to_with_nil_type?(object, associations)
 
           Bullet.debug(
             'Detector::NPlusOneQuery#call_association',
-            "object: #{object.bullet_key}, associations: #{associations}"
+            "object: #{bullet_key}, associations: #{associations}"
           )
           if !excluded_stacktrace_path? && conditions_met?(object, associations)
-            Bullet.debug('detect n + 1 query', "object: #{object.bullet_key}, associations: #{associations}")
-            create_notification(caller_in_project(object.bullet_key), object.class.to_s, associations)
+            Bullet.debug('detect n + 1 query', "object: #{bullet_key}, associations: #{associations}")
+            create_notification(caller_in_project(call_stacks[bullet_key]), object.class.to_s, associations)
           end
         end
 

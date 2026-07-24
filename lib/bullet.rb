@@ -160,6 +160,7 @@ module Bullet
       Thread.current.thread_variable_set(:bullet_inversed_objects, Bullet::Registry::Base.new)
       Thread.current.thread_variable_set(:bullet_eager_loadings, Bullet::Registry::Association.new)
       Thread.current.thread_variable_set(:bullet_call_stacks, Bullet::Registry::CallStack.new)
+      Thread.current.thread_variable_set(:bullet_eager_loading_stacks, Bullet::Registry::CallStack.new)
 
       unless Thread.current.thread_variable_get(:bullet_counter_possible_objects)
         Thread.current.thread_variable_set(:bullet_counter_possible_objects, Bullet::Registry::Object.new)

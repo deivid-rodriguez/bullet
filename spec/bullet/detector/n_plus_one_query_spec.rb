@@ -91,7 +91,7 @@ module Bullet
           NPlusOneQuery.call_association(@post, :association)
         end
 
-        it 'stores provided caller stack in call_stacks for use by caller_in_project' do
+        it 'stores provided caller stack in call_stacks' do
           root_path = Dir.pwd
           bundler_path = Bundler.bundle_path.to_s
 
@@ -107,8 +107,9 @@ module Bullet
 
           NPlusOneQuery.call_association(@post, :association, custom_stack)
 
-          expect(call_stacks[bullet_key]).to eq(custom_stack)
-          expect(NPlusOneQuery.caller_in_project(bullet_key)).to eq([in_project])
+          updated_stack = call_stacks[bullet_key]
+          expect(updated_stack).to eq(custom_stack)
+          expect(NPlusOneQuery.caller_in_project(updated_stack)).to eq([in_project])
         end
 
         context 'stacktrace_excludes' do

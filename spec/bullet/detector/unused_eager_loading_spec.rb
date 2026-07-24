@@ -144,6 +144,17 @@ module Bullet
             expect(value).to all(be_a(Symbol))
           end
         end
+
+        it 'stores provided caller stack in eager_loading_stacks' do
+          eager_loading_stacks = UnusedEagerLoading.send(:eager_loading_stacks)
+
+          bullet_keys = [@post.bullet_key, @post2.bullet_key]
+          eager_loading_stacks.delete(bullet_keys)
+
+          UnusedEagerLoading.add_eager_loadings([@post, @post2], :associations)
+
+          expect(eager_loading_stacks[bullet_keys].first.to_s).to start_with(__FILE__)
+        end
       end
     end
   end
