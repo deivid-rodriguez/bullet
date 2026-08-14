@@ -91,7 +91,7 @@ module Bullet
           NPlusOneQuery.call_association(@post, :association)
         end
 
-        it 'stores provided caller stack in call_stacks for use by caller_in_project' do
+        it 'stores provided caller stack in call_stacks' do
           root_path = Dir.pwd
           bundler_path = Bundler.bundle_path.to_s
 
@@ -107,8 +107,9 @@ module Bullet
 
           NPlusOneQuery.call_association(@post, :association, custom_stack)
 
-          expect(call_stacks[bullet_key]).to eq(custom_stack)
-          expect(NPlusOneQuery.caller_in_project(bullet_key)).to eq([in_project])
+          updated_stack = call_stacks[bullet_key]
+          expect(updated_stack).to eq(custom_stack)
+          expect(NPlusOneQuery.caller_in_project(updated_stack)).to eq([in_project])
         end
 
         context 'stacktrace_excludes' do
@@ -120,7 +121,10 @@ module Bullet
             included_path = OpenStruct.new(absolute_path: '/ghi/ghi.rb')
             excluded_path = OpenStruct.new(absolute_path: '/def/def.rb')
 
-            expect(NPlusOneQuery).to receive(:caller_locations).and_return([in_project, included_path, excluded_path])
+            call_stacks = NPlusOneQuery.send(:call_stacks)
+            bullet_key = @post.bullet_key
+            call_stacks.add(bullet_key, [in_project, included_path, excluded_path])
+
             expect(NPlusOneQuery).to_not receive(:create_notification)
             NPlusOneQuery.call_association(@post, :association)
           end
@@ -131,7 +135,10 @@ module Bullet
             in_project = OpenStruct.new(absolute_path: File.join(Dir.pwd, 'abc', 'abc.rb'))
             excluded_path = OpenStruct.new(absolute_path: method.first, lineno: method.last)
 
-            expect(NPlusOneQuery).to receive(:caller_locations).at_least(1).and_return([in_project, excluded_path])
+            call_stacks = NPlusOneQuery.send(:call_stacks)
+            bullet_key = @post.bullet_key
+            call_stacks.add(bullet_key, [in_project, excluded_path])
+
             expect(NPlusOneQuery).to receive(:conditions_met?).and_return(true)
             expect(NPlusOneQuery).to receive(:create_notification)
             NPlusOneQuery.call_association(@post, :association)
@@ -143,7 +150,10 @@ module Bullet
             in_project = OpenStruct.new(absolute_path: File.join(Dir.pwd, 'abc', 'abc.rb'))
             excluded_path = OpenStruct.new(absolute_path: method.first, lineno: method.last)
 
-            expect(NPlusOneQuery).to receive(:caller_locations).and_return([in_project, excluded_path])
+            call_stacks = NPlusOneQuery.send(:call_stacks)
+            bullet_key = @post.bullet_key
+            call_stacks.add(bullet_key, [in_project, excluded_path])
+
             expect(NPlusOneQuery).to_not receive(:create_notification)
             NPlusOneQuery.call_association(@post, :association)
           end

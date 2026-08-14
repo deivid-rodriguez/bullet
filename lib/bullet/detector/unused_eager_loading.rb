@@ -22,8 +22,11 @@ module Bullet
             object_association_diff = diff_object_associations bullet_key, associations
             next if object_association_diff.empty?
 
-            Bullet.debug('detect unused preload', "object: #{bullet_key}, associations: #{object_association_diff}")
-            create_notification(caller_in_project(bullet_key), bullet_key.bullet_class_name, object_association_diff)
+            locations = eager_loading_stacks[bullet_key]
+            if !excluded_stacktrace_path?(locations)
+              Bullet.debug('detect unused preload', "object: #{bullet_key}, associations: #{object_association_diff}")
+              create_notification(caller_in_project(locations), bullet_key.bullet_class_name, object_association_diff)
+            end
           end
         end
 
@@ -58,11 +61,26 @@ module Bullet
             end
           end
 
-          to_add.each { |k, val| eager_loadings.add k, val }
-          to_merge.each { |k, val| eager_loadings.merge k, val }
-          to_delete.each { |k| eager_loadings.delete k }
+          to_add.each do |k, val|
+            eager_loadings.add k, val
+            eager_loading_stacks.add k, caller_locations
+          end
+          to_merge.each do |k, val|
+            eager_loadings.merge k, val
+            eager_loading_stacks.delete k
+            eager_loading_stacks.add k, caller_locations
+          end
+          to_delete.each do |k|
+            eager_loadings.delete k
+            eager_loading_stacks.delete k
+          end
 
-          eager_loadings.add bullet_keys, associations unless bullet_keys.empty?
+          unless bullet_keys.empty?
+            eager_loadings.add bullet_keys, associations
+            bullet_keys.each do |k|
+              eager_loading_stacks.add k, caller_locations
+            end
+          end
         end
 
         private

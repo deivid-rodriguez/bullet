@@ -86,6 +86,12 @@ module Bullet
         def call_stacks
           Thread.current.thread_variable_get(:bullet_call_stacks)
         end
+
+        # eager_loading_stacks keeps stacktraces where preloads were setup from.
+        # e.g. { 'Object:111' => [SomeProject/app/controllers/...] }
+        def eager_loading_stacks
+          Thread.current.thread_variable_get(:bullet_eager_loading_stacks)
+        end
       end
     end
   end
